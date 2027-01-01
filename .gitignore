@@ -45,5 +45,8 @@ next-env.d.ts
 /_legacy/
 .neon
 
+# Local Playwright captures
+/.ui-references/review/
+
 # handover exports (contain personal data)
 /handover-exports/

@@ -1,0 +1,21 @@
+{
+  "status": "locked",
+  "option": "C",
+  "references": [
+    "active/preview.png",
+    "active/brief.md",
+    "art/about.png",
+    "art/contact.png"
+  ],
+  "portrait": "20260725_140305.jpg",
+  "award": "20260725_140310.jpg",
+  "tokens": {
+    "paper": "#F8F4EB",
+    "ink": "#111110",
+    "vermilion": "#DC4925",
+    "midnight": "#061226",
+    "heading": "Inter",
+    "label": "monospace"
+  },
+  "motion": "All four SVG scenes approved. SSR lite, optional full effects."
+}

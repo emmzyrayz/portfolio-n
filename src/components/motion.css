@@ -1,0 +1,31 @@
+.scene:has(.world) .backdrop img {
+  animation: breathe 22s ease-in-out infinite alternate;
+}
+.scene:has(video.playing) .backdrop img { animation: none; }
+.scene video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; }
+.scene video.playing { opacity:1; }
+.sprite {
+  position: absolute;
+  color: var(--accent);
+  filter: drop-shadow(0 3px 5px #0009);
+  animation: drift 5s ease-in-out infinite alternate;
+}
+.sprite[data-depth="1"] { filter:drop-shadow(0 1px 2px #0006); opacity:.65; }
+.sprite[data-depth="3"] { filter:drop-shadow(0 6px 9px #000a); }
+.sprite.pulse { animation: pulse 4s ease-in-out infinite alternate; }
+.sprite.rise { animation: rise 5s ease-in-out infinite; }
+.sprite.orbit { animation: orbit 36s linear infinite; }
+.sprite.walk { animation: walk 18s linear infinite; }
+.sprite.packet { animation: packet 6s linear infinite; }
+.frame { animation: flip 1.8s steps(1,end) infinite; }
+.frame:nth-last-child(2) { animation-delay:-1.2s; }
+.frame:last-child { animation-delay:-.6s; }
+.walk .frame { animation-duration:.9s; }
+@keyframes flip { 0% {opacity:1} 33.333%,100% {opacity:0} }
+@keyframes drift { from {transform:translateY(-6px) rotate(-6deg)} to {transform:translateY(8px) rotate(5deg)} }
+@keyframes pulse { from {opacity:.35} to {opacity:.94} }
+@keyframes rise { 0% {opacity:0;transform:translateY(24px)} 50% {opacity:.9} 100% {opacity:0;transform:translateY(-28px)} }
+@keyframes orbit { to { transform:rotate(360deg) } }
+@keyframes breathe { to {transform:scale(1.06)} }
+@keyframes walk { 0% {opacity:0;transform:translateX(-270%)} 15%,85% {opacity:.85} 100% {opacity:0;transform:translateX(340%)} }
+@keyframes packet { 0% {opacity:0;transform:translateX(0)} 10%,90% {opacity:1} 100% {opacity:0;transform:translateX(2050%)} }

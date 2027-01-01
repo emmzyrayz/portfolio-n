@@ -1,21 +1,110 @@
-import { Hero } from "@/components/hero";
-import { Skills } from "@/components/skills";
-import { Experience } from "@/components/experience";
-import { About } from "@/components/about";
-import { Projects } from "@/components/projects";
-import { Testimonials } from "@/components/testimonials";
-import { Contact } from "@/components/contact";
+import Image from "next/image";
+import { contributions, email, github, work, videos } from "@/data/portfolio";
+import { discover } from "@/lib/github-projects";
+import { Visual } from "@/components/visuals";
+import { Effects } from "@/components/effects";
 
-export default function Home() {
-  return (
-    <>
-      <Hero />
-      <Skills />
-      <Experience />
-      <About />
-      <Projects />
-      <Testimonials />
-      <Contact />
-    </>
-  );
+export const revalidate = 1800;
+
+function Arrow({ down = false }: { down?: boolean }) {
+  return <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    <path d={down ? "M10 2v16m-7-7 7 7 7-7" : "M3 17 17 3M4 3h13v13"}/>
+  </svg>;
+}
+
+function Hero() {
+  return <div className="paper" id="top">
+    <header className="wrap flex items-center justify-between">
+      <a className="mark" href="#top" aria-label="Nnamdi Dike home">ND</a>
+      <nav className="nav flex items-center" aria-label="Main">
+        <a href="#work">Work</a><a href="#about">About</a>
+        <a href={github} className="github">GitHub <Arrow/></a><a href="#contact">Contact <Arrow/></a>
+      </nav>
+    </header>
+    <div className="wrap intro">
+      <div className="headline">
+        <div className="meta flex flex-wrap items-center">
+          <span>Full-stack developer　/　Awka, Nigeria</span>
+          <span className="availability">Open to work</span>
+        </div>
+        <h1>Nnamdi<br/>Emmanuel Dike<span>.</span></h1>
+        <p>I build web apps for students and communities.</p>
+        <a href="#work" className="cta">View selected work <Arrow down/></a>
+      </div>
+      <div className="portrait">
+        <Image src="/portrait.webp" width={1080} height={810} unoptimized loading="eager" fetchPriority="high" alt="Stippled portrait of Nnamdi Emmanuel Dike"/>
+      </div>
+    </div>
+    <nav id="work" aria-label="Selected work" className="wrap index grid grid-cols-2 md:grid-cols-4">
+      {work.map((project, i) => <a key={project.slug} href={"#" + project.slug}><span>0{i+1}</span>{project.title}</a>)}
+    </nav>
+  </div>;
+}
+
+async function Index() {
+  const { projects, offline } = await discover();
+  return <div className="wrap archive">
+    <section>
+      <h2>Open source<span>.</span></h2>
+      {contributions.map(item => <a className="entry" key={item.url} href={item.url}>
+        <div><strong>{item.title} #{item.number}</strong><p>{item.description}</p></div>
+        <small className={item.status === "Merged" ? "merged" : ""}>{item.status}</small><Arrow/>
+      </a>)}
+    </section>
+    <section>
+      <h2>More projects<span>.</span></h2>
+      {offline && <p>GitHub is unavailable. Here are three selected demos.</p>}
+      {projects.map(item => <div className="entry" key={item.url}>
+        <div><a href={item.url}><strong>{item.title}</strong> <Arrow/></a><p>{item.description}</p></div>
+        <small>{item.language}</small>
+        {item.homepage && <a href={item.homepage}>Live <Arrow/></a>}
+      </div>)}
+      <a className="more" href={github + "?tab=repositories"}>Browse repositories on GitHub <Arrow/></a>
+    </section>
+    <section id="about" className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+      <div><h2>About me<span>.</span></h2>
+        <p>I’m Nnamdi, a full-stack developer and Industrial Mathematics student at UNIZIK in Awka, Nigeria. I work with TypeScript, React, Next.js, Tailwind CSS, Node.js and MongoDB.</p>
+        <p>I’m open to paid freelance work, internships and junior full-stack roles.</p>
+      </div>
+      <Image src="/about.webp" alt="" width={270} height={180} unoptimized/>
+    </section>
+  </div>;
+}
+
+export default function Page() {
+  return <>
+    <a className="skip" href="#work">Skip to work</a>
+    <main>
+      <Hero/>
+      {work.map(({slug,title,role,description,url},i) =>
+        <section id={slug} key={slug} className="scene" data-scene={slug} data-video={videos[slug]} aria-labelledby={slug + "-title"}>
+          <picture className="backdrop">
+            <source media="(max-width: 767px)" srcSet={"/projects/"+slug+"/mobile.webp"}/>
+            <Image src={"/projects/"+slug+"/poster.webp"} width={1600} height={900} unoptimized alt=""/>
+          </picture>
+          <div className="wrap stage">
+            <div className="copy">
+              <div className="number">0{i+1}　/　04</div>
+              <h2 id={slug+"-title"}>{title}</h2>
+              <h3>{role}</h3>
+              <p>{description}</p>
+              <a href={url}>{slug === "techbridge" ? "View repository" : "Visit project"} <Arrow/></a>
+            </div>
+            <div className="visual"><Visual slug={slug}/><div className="slot" /></div>
+          </div>
+        </section>)}
+      <div className="paper"><Index/></div>
+    </main>
+    <footer id="contact">
+      <div className="wrap">
+        <div className="flex items-center gap-4"><Image src="/contact.webp" width={88} height={88} alt="" unoptimized/><h2>Get in touch<span>.</span></h2></div>
+        <a className="mail" href={"mailto:"+email}>{email} <Arrow/></a>
+        <nav aria-label="Contact" className="flex flex-wrap gap-x-7">
+          <a href={github}>GitHub</a><a href="https://www.linkedin.com/in/nnamdiemmanueldike">LinkedIn</a>
+          <a href="https://x.com/OKAYINTERRUPT">X</a><a href="#top">Back to top ↑</a>
+        </nav>
+        <Effects/>
+      </div>
+    </footer>
+  </>;
 }
