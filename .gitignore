@@ -48,5 +48,9 @@ next-env.d.ts
 # Local Playwright captures
 /.ui-references/review/
 
+# Local GitHub and Vercel inventory, including private repository metadata
+/.portfolio-local/
+/src/data/repository-visibility.json.tmp
+
 # handover exports (contain personal data)
 /handover-exports/

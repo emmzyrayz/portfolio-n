@@ -11,7 +11,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [localhost](http://localhost:3000). Use a production build for browser and network checks.
+Open [the local site](http://127.0.0.1:3000). Use a production build for browser and network checks.
 
 ```sh
 pnpm typecheck
@@ -23,12 +23,24 @@ pnpm test:browser
 
 The browser suite uses Playwright Chromium or installed Chrome, starts a temporary server at 127.0.0.1 on port 3218 and saves local screenshots in `.ui-references/review/`. It emulates device and connection signals in the browser.
 
+## Choosing repositories
+
+1. Run `pnpm dev` and visit [the local admin page](http://127.0.0.1:3000/admin). Keep the development server bound to loopback. Both admin routes return 404 in production.
+2. Search by name and toggle individual repositories. **Select recent** adds eligible public and private projects updated or pushed to in the last 30 days. It keeps older selections and clears the search.
+3. Choose **Save changes**, then check [More projects](http://127.0.0.1:3000/#projects). **Undo** discards unsaved changes.
+4. Include [the selection file](src/data/repository-visibility.json) in your next portfolio commit and push. Saving only writes to the local checkout. It never changes GitHub topics or starts a deployment.
+
+The file stores public show or hide decisions by numeric GitHub repository ID, so a rename keeps your choice. Removing a public entry restores topic-based selection. Public projects with a description and the `portfolio` topic appear automatically. Manual selection also permits projects without a description. Only active, nonempty repositories owned by `emmzyrayz` qualify. Forks, profile and portfolio repositories, featured entries and projects marked `wip` are excluded.
+
+The local picker also reads the Git-ignored `.portfolio-local/audit.json`. This is a point-in-time inventory, matched by GitHub repository ID to verified Vercel production domains. Refresh the audit after changing project connections, visibility or domains. Without the inventory, the picker offers public repositories only. Private projects without verified public sites are disabled. The tracked `hosted` list stores only the approved public site title and Vercel URL. Private repository IDs, names, source URLs and descriptions stay out of that list.
+
+During GitHub outages the local picker can use a cached public list for up to 24 hours. If no recent list is available, it leaves the selection file alone. Production checks eligibility independently and never reads that development cache.
+
 ## Editing the work
 
 - [Portfolio data](src/data/portfolio.ts) holds the featured projects, roles, contacts and manually reviewed contribution statuses. The interface studies use illustrative data.
 - [Public project discovery](src/lib/github-projects.ts) reads the public GitHub repository list for `emmzyrayz` on the server. The page and fetch use 30-minute revalidation. Requests can trigger a refresh after that interval.
-- To opt in a completed public project, give it a description and add the GitHub topic `portfolio`. Remove that topic or add `wip` to opt out. Only nonempty, active, original public repositories owned by the profile qualify. Profile, portfolio and featured entries are excluded. An HTTPS homepage is optional.
-- Use numeric GitHub repository IDs in `overrides` to edit a title or description, or set `hide: true`. The separately curated `fallback` appears only when the API fails. Update that list too when retiring a demo. A successful empty response shows the repository link alone.
+- The curated `demos` provide titles, descriptions and fallback links when GitHub is unavailable. Explicitly hidden demos stay hidden. A successful empty response shows the repository link alone.
 
 ## Media and effects
 

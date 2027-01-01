@@ -27,10 +27,15 @@ try {
   const html = await (await fetch(url)).text();
   assert.match(html,/data-mode="lite"/);
   assert.doesNotMatch(html,/<video|data-world=/);
-  console.log(html.includes("GitHub is unavailable") ? "Curated fallback" : "Public GitHub response");
+  console.log(html.includes("GitHub is temporarily unavailable") ? "Curated fallback" : "Public GitHub response");
+  assert.equal((await fetch(url+"/admin")).status,404);
+  assert.equal((await fetch(url+"/admin/selection",{method:"POST"})).status,404);
   const staticPage = await browser.newPage({javaScriptEnabled:false,viewport:{width:320,height:680}});
   await staticPage.goto(url);
-  assert.equal(await staticPage.locator("section[data-scene] a").count(),4);
+  assert.match(await staticPage.locator('a[href$="/tv-info/pull/28"]').innerText(), /Merged/);
+  assert.equal(await staticPage.locator("section[data-scene] a").count(),5);
+  assert.equal(await staticPage.locator('section[data-scene] a[href*="github.com"]').count(),1);
+  assert.equal(await staticPage.locator('#techbridge a[href*="github.com"]').count(),1);
   assert.equal(await staticPage.locator(".world,video").count(),0);
   await staticPage.keyboard.press("Tab");
   assert.equal(await staticPage.evaluate(()=>document.activeElement.className),"skip");

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { contributions, email, github, work, videos } from "@/data/portfolio";
-import { discover } from "@/lib/github-projects";
+import { discover, hostedProjects } from "@/lib/github-projects";
+import visibility from "@/data/repository-visibility.json";
 import { Visual } from "@/components/visuals";
 import { Effects } from "@/components/effects";
 
@@ -42,7 +43,7 @@ function Hero() {
 }
 
 async function Index() {
-  const { projects, offline } = await discover();
+  const { projects, offline } = await discover(fetch, visibility.public);
   return <div className="wrap archive">
     <section>
       <h2>Open source<span>.</span></h2>
@@ -51,13 +52,16 @@ async function Index() {
         <small className={item.status === "Merged" ? "merged" : ""}>{item.status}</small><Arrow/>
       </a>)}
     </section>
-    <section>
+    <section id="projects">
       <h2>More projects<span>.</span></h2>
-      {offline && <p>GitHub is unavailable. Here are three selected demos.</p>}
-      {projects.map(item => <div className="entry" key={item.url}>
-        <div><a href={item.url}><strong>{item.title}</strong> <Arrow/></a><p>{item.description}</p></div>
+      {offline && <p>GitHub is temporarily unavailable.</p>}
+      {[...projects, ...hostedProjects(visibility.hosted)].map(item => <div className="entry" key={item.url ?? item.homepage}>
+        <div><strong>{item.title}</strong>{item.description && <p>{item.description}</p>}</div>
         <small>{item.language}</small>
-        {item.homepage && <a href={item.homepage}>Live <Arrow/></a>}
+        <div className="flex flex-wrap justify-end gap-x-4 text-sm font-semibold">
+          {item.url && <a href={item.url} aria-label={item.title + " on GitHub"}>GitHub <Arrow/></a>}
+          {item.homepage && <a href={item.homepage} aria-label={"Visit " + item.title}>Live <Arrow/></a>}
+        </div>
       </div>)}
       <a className="more" href={github + "?tab=repositories"}>Browse repositories on GitHub <Arrow/></a>
     </section>
@@ -76,7 +80,7 @@ export default function Page() {
     <a className="skip" href="#work">Skip to work</a>
     <main>
       <Hero/>
-      {work.map(({slug,title,role,description,url},i) =>
+      {work.map(({slug,title,role,description,url,...links},i) =>
         <section id={slug} key={slug} className="scene" data-scene={slug} data-video={videos[slug]} aria-labelledby={slug + "-title"}>
           <picture className="backdrop">
             <source media="(max-width: 767px)" srcSet={"/projects/"+slug+"/mobile.webp"}/>
@@ -88,7 +92,10 @@ export default function Page() {
               <h2 id={slug+"-title"}>{title}</h2>
               <h3>{role}</h3>
               <p>{description}</p>
-              <a href={url}>{slug === "techbridge" ? "View repository" : "Visit project"} <Arrow/></a>
+              <div className="flex flex-wrap gap-x-6">
+                <a href={url}>Visit project <Arrow/></a>
+                {"source" in links && <a href={links.source}>GitHub <Arrow/></a>}
+              </div>
             </div>
             <div className="visual"><Visual slug={slug}/><div className="slot" /></div>
           </div>

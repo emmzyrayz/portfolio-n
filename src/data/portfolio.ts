@@ -15,12 +15,13 @@ export const work = [
   {
     slug: "tas-hub", title: "TAS Hub", role: "Contributor at Tech & Sun",
     description: "I worked on attendance check-ins, article previews and the hub blog, then documented the workflows for the next developer.",
-    url: "https://techandsun.com",
+    url: "https://techandsun.vercel.app",
   },
   {
     slug: "techbridge", title: "TechBridge", role: "Developer · SIWES internship",
     description: "During my internship I built a database-backed API and traced how requests move from an endpoint to stored records.",
-    url: github + "/techbridge-task-1",
+    url: "https://techbridge-task-1-five.vercel.app",
+    source: github + "/techbridge-task-1",
   },
 ] as const;
 
@@ -35,7 +36,7 @@ export const contributions = [
     url: "https://github.com/hannahro15/open-source-discovery-platform/pull/339",
   },
   {
-    title: "TV Info", number: 28, status: "Pending review",
+    title: "TV Info", number: 28, status: "Merged",
     description: "Added accessible catalog pagination with keyboard focus management and duplicate request protection.",
     url: "https://github.com/25mohit/tv-info/pull/28",
   },
