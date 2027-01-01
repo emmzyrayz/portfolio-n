@@ -1,4 +1,14 @@
 {
-  "public": {},
-  "hosted": []
+  "public": {
+    "640056588": true,
+    "829501486": true,
+    "865558786": true,
+    "1377937626": true
+  },
+  "hosted": [
+    {
+      "title": "DevKitsune",
+      "homepage": "https://devkitsune.vercel.app"
+    }
+  ]
 }
