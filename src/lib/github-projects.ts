@@ -3,7 +3,12 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 type Project = { title: string; description: string; url?: string; language?: string; homepage?: string };
 type Override = Partial<Pick<Project, "title" | "description">> & { hide?: boolean; homepage?: string | null };
 export type Visibility = Record<number, boolean>;
-export type Selection = {public: Visibility; hosted: {title: string; homepage: string}[]};
+type SavedProject = Project & {id: number};
+export type Selection = {
+  public: Visibility;
+  hosted: {title: string; homepage: string}[];
+  fallback?: SavedProject[];
+};
 export type Repository = { id: number; name: string; updated: number; automatic: boolean; project: Project };
 
 const owner = "emmzyrayz";
@@ -67,6 +72,12 @@ export function selectProjects(rows: unknown[], edits = overrides, visibility: V
   return candidates(rows, edits).filter(repo => visibility[repo.id] ?? repo.automatic).map(repo => repo.project);
 }
 
+// Persist only display fields for explicitly selected, eligible public projects.
+export function publicFallback(rows: unknown[], visibility: Visibility): SavedProject[] {
+  return candidates(rows).filter(repo => visibility[repo.id] === true)
+    .map(({id, project}) => ({id, ...project}));
+}
+
 async function repositoryRows(request: typeof fetch) {
   const rows: unknown[] = [];
   for (let page = 1; page <= 20; page++) {
@@ -110,9 +121,13 @@ export async function catalog(request = fetch) {
   }
 }
 
-export async function discover(request = fetch, visibility: Visibility = {}) {
+export async function discover(request = fetch, visibility: Visibility = {}, fallback?: SavedProject[]) {
   const result = await catalog(request);
   if (!result) {
+    if (fallback) {
+      const projects = fallback.filter(item => visibility[item.id] === true);
+      return {projects, offline: true};
+    }
     const projects: Project[] = demos.filter(demo => visibility[demo.id] !== false)
       .map(({title, description, name, homepage}) => ({title, description, homepage, url: repoUrl(name)}));
     return {projects, offline: true};

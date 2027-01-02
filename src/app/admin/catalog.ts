@@ -38,5 +38,5 @@ export async function loadChoices(selection: Selection) {
     });
   }
   repos.sort((a,b) => b.updated.localeCompare(a.updated) || a.name.localeCompare(b.name));
-  return {repos, cached: result?.cached, unavailable: !result, hasAudit: !!audit};
+  return {repos, publicRows: result?.rows, cached: result?.cached, unavailable: !result, hasAudit: !!audit};
 }

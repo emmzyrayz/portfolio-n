@@ -1,3 +1,24 @@
+@media (prefers-reduced-motion:no-preference) and (min-width:48rem) and (hover:hover) and (pointer:fine) {
+  [data-reveal] .tilt {
+    transform:perspective(75rem) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));
+    transition:transform .42s ease-out;
+  }
+  [data-tilt] .tilt { transition-duration:.16s; }
+  .tilt::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    z-index:3;
+    background:radial-gradient(ellipse closest-side,#fff3,transparent);
+    opacity:0;
+    transition:opacity .3s ease-out,transform .22s ease-out;
+  }
+  [data-tilt] .tilt::after {
+    opacity:1;
+    transform:translate(calc(tan(var(--tilt-y)) * 240%),calc(tan(var(--tilt-x)) * -240%));
+  }
+}
 .scene:has(.world) .backdrop img {
   animation: breathe 22s ease-in-out infinite alternate;
 }

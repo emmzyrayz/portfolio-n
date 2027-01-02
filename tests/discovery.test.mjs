@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {candidates, discover, hostedProjects, selectProjects} from "../src/lib/github-projects.ts";
+import {candidates, discover, hostedProjects, publicFallback, selectProjects} from "../src/lib/github-projects.ts";
 
 const repo = { id: 12, name: "lab", owner: {login: "emmzyrayz"}, visibility:"public",
   private:false, fork:false, archived:false, disabled:false, size:1, topics:["portfolio"],
@@ -31,6 +31,25 @@ test("local switches can add untagged projects and hide automatic entries by sta
 test("an explicitly hidden demo stays hidden during GitHub outages", async () => {
   const {projects}=await discover(async()=>new Response(null,{status:403}),{640056588:false});
   assert.deepEqual(projects.map(p=>p.title),["Panda Academy","OkeyMart"]);
+});
+test("saved projects are public, selected and used only when discovery fails",async()=>{
+  const visibility={12:true,13:true,14:false};
+  const fallback=publicFallback([
+    {...repo,topics:[],irrelevant:"ignored"},
+    {...repo,id:13,private:true,name:"private"},
+    {...repo,id:14,name:"hidden"},
+    {...repo,id:15,name:"unselected"},
+  ],visibility);
+  assert.deepEqual(fallback,[{id:12,title:"lab",description:"A browser tool",language:"TypeScript",
+    url:"https://github.com/emmzyrayz/lab",homepage:undefined}]);
+  const failed=async()=>new Response(null,{status:429});
+  assert.deepEqual((await discover(failed,visibility,fallback)).projects,fallback);
+  assert.deepEqual((await discover(failed,{12:false},fallback)).projects,[]);
+  assert.deepEqual((await discover(failed,{},[])).projects,[]);
+  assert.deepEqual((await discover(async()=>Response.json([]),visibility,fallback)).projects,[]);
+  const live=await discover(async()=>Response.json([{...repo,name:"renamed"}]),visibility,fallback);
+  assert.equal(live.projects[0].title,"renamed");
+  assert.equal(live.offline,false);
 });
 test("hosted-only cards discard repository details and reject non-production URL shapes",()=>{
   const entry = {id:42, title:"Community", homepage:"https://community.vercel.app",

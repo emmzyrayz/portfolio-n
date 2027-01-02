@@ -10,5 +10,39 @@
       "title": "DevKitsune",
       "homepage": "https://devkitsune.vercel.app"
     }
+  ],
+  "fallback": [
+    {
+      "id": 829501486,
+      "title": "Panda Academy",
+      "description": "Short, practical courses.",
+      "language": "TypeScript",
+      "url": "https://github.com/emmzyrayz/pandaacademy",
+      "homepage": "https://pandaacademy.vercel.app/"
+    },
+    {
+      "id": 865558786,
+      "title": "OkeyMart",
+      "description": "A storefront with simulated checkout.",
+      "language": "TypeScript",
+      "url": "https://github.com/emmzyrayz/OkeyMart",
+      "homepage": "https://okeymart.vercel.app/"
+    },
+    {
+      "id": 640056588,
+      "title": "PanFlix",
+      "description": "A catalog for discovering films and trailers.",
+      "language": "TypeScript",
+      "url": "https://github.com/emmzyrayz/panflix",
+      "homepage": "https://panflix-lyart.vercel.app/"
+    },
+    {
+      "id": 1377937626,
+      "title": "VectorPoint Technologies",
+      "description": "",
+      "language": "TypeScript",
+      "url": "https://github.com/emmzyrayz/vectorpointtech",
+      "homepage": "https://vectorpointtech.vercel.app/"
+    }
   ]
 }

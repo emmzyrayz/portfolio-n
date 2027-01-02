@@ -2,7 +2,7 @@ import { readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { revalidatePath } from "next/cache";
 import visibility from "@/data/repository-visibility.json";
-import type { Selection } from "@/lib/github-projects";
+import { publicFallback, type Selection } from "@/lib/github-projects";
 import { loadChoices } from "../catalog";
 import { isLocal } from "../local";
 
@@ -36,6 +36,7 @@ export async function POST(request: Request) {
         next.public[repo.id] = show === true;
       }
     }
+    if (choices.publicRows) next.fallback = publicFallback(choices.publicRows, next.public);
     writeFileSync(file + ".tmp", JSON.stringify(next, null, 2) + "\n", {flag: "wx"});
     renameSync(file + ".tmp", file);
   } catch {

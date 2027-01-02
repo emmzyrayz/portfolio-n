@@ -11,9 +11,10 @@ type Device = Navigator & {
 };
 const key = "portfolio.effects";
 
-function automatic(motion: MediaQueryList): Mode {
+function automatic(motion: MediaQueryList) {
+  if (motion.matches) return "reduced";
   const { connection, deviceMemory, hardwareConcurrency } = navigator as Device;
-  return motion.matches || connection?.saveData ||
+  return connection?.saveData ||
     ["slow-2g", "2g", "3g"].includes(connection?.effectiveType ?? "") ||
     (connection?.downlink ?? Infinity) < 1.5 ||
     (deviceMemory ?? Infinity) <= 2 || hardwareConcurrency <= 2 ? "lite" : "full";
@@ -47,11 +48,22 @@ function ActiveScene() {
       threshold: Array.from({length: 41}, (_, i) => i / 40),
     });
     scenes.forEach(scene => observer.observe(scene));
+    const blocks = document.querySelectorAll(".scene .copy, .scene .visual, #projects .entry");
+    const reveal = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        // Move away from the nearest edge so a transform cannot retrigger the threshold.
+        const edge = entry.boundingClientRect.top < 0 ? "above" : "below";
+        entry.target.setAttribute("data-reveal", entry.intersectionRatio >= .2 ? "in" : edge);
+      }
+    }, { threshold: .2 });
+    blocks.forEach(block => reveal.observe(block));
     document.addEventListener("visibilitychange", update);
     window.addEventListener("resize", update);
     update();
     return () => {
       observer.disconnect();
+      reveal.disconnect();
+      blocks.forEach(block => block.removeAttribute("data-reveal"));
       document.removeEventListener("visibilitychange", update);
       window.removeEventListener("resize", update);
     };
@@ -64,10 +76,11 @@ function ActiveScene() {
 }
 
 export function Effects() {
-  const [detected, setDetected] = useState<Mode | null>(null);
+  const [detected, setDetected] = useState<Mode | "reduced" | null>(null);
   const [override, setOverride] = useState<Mode | null>(null);
   const [dismissed, setDismissed] = useState(false);
-  const mode = override ?? detected ?? "lite";
+  const reduced = detected === "reduced";
+  const mode = reduced ? "lite" : override ?? detected ?? "lite";
 
   useEffect(() => {
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -97,12 +110,13 @@ export function Effects() {
   const full = mode === "full";
   return <div className="effects" data-mode={mode}>
     {detected && <>
-      <button type="button" onClick={() => choose(full ? "lite" : "full")}>
+      {reduced ? <span>Reduced motion enabled</span> : <button type="button" onClick={() => choose(full ? "lite" : "full")}>
         {full ? "Full effects · Switch to lite" : "Lite mode · Enable full effects"}
-      </button>
+      </button>}
       {override && <button type="button" onClick={() => choose(null)}>Use automatic mode</button>}
       {!full && !dismissed && <div className="pill">
-        <button type="button" onClick={() => choose("full")}>Data-saving mode · <b>Enable full effects</b></button>
+        {reduced ? <span>Reduced motion · Static view</span> :
+          <button type="button" onClick={() => choose("full")}>Data-saving mode · <b>Enable full effects</b></button>}
         <button type="button" aria-label="Dismiss data-saving notice" onClick={() => setDismissed(true)}>×</button>
       </div>}
       {full && <>

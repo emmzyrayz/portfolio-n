@@ -38,11 +38,15 @@ During GitHub outages the local picker can use a cached public list for up to 24
 
 ## Editing the work
 
+Run `pnpm resume` after editing the shared profile, experience, work or skills in `src/data/portfolio.ts`. It uses Playwright with installed Chromium or Chrome to create [the one-page résumé](public/resume.pdf) locally. It leaves the current PDF untouched if the new content exceeds one page. With Poppler installed, `pnpm resume --preview` also renders a PNG in `.ui-references/review/`. Include the regenerated PDF with future content changes.
+
 - [Portfolio data](src/data/portfolio.ts) holds the featured projects, roles, contacts and manually reviewed contribution statuses. The interface studies use illustrative data.
 - [Public project discovery](src/lib/github-projects.ts) reads the public GitHub repository list for `emmzyrayz` on the server. The page and fetch use 30-minute revalidation. Requests can trigger a refresh after that interval.
-- The curated `demos` provide titles, descriptions and fallback links when GitHub is unavailable. Explicitly hidden demos stay hidden. A successful empty response shows the repository link alone.
+- When GitHub is unavailable, the page uses the `fallback` entries in the selection file. Saving in the local picker refreshes these display fields for explicitly selected public projects when a public catalog is available. A successful GitHub response always takes precedence, even if empty. Private projects continue to use only approved hosted links.
 
 ## Media and effects
+
+The Inter variable font files in `public/fonts/inter/` come from Fontsource Inter 5.3.2 (Inter v21). The [font license](public/fonts/inter/OFL.txt) is included. [Local font rules](src/app/inter.css) cover upright and italic weights 100–900. Unicode ranges let browsers load just the subsets they use. The serif and monospace styles use system fonts.
 
 The stippled portrait and About and Contact drawings use the owner's likeness. The DIUSCADI photo is an optimized copy of the supplied `20260725_140310.jpg`. The four generated backgrounds have separate mobile and desktop WebP files. Only web derivatives in `public/` are served.
 
